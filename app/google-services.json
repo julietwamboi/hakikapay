@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "271908663588",
+    "project_id": "hakikapay-66663",
+    "storage_bucket": "hakikapay-66663.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271908663588:android:09779717e07bd5176743b1",
+        "android_client_info": {
+          "package_name": "com.julietwamboi.hakikapay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRv94xiYPzpq9i5yrUtHlCVxqNkf4Zxzg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
