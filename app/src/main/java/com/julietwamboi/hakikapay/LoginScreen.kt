@@ -29,7 +29,6 @@ fun LoginScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var role by remember { mutableStateOf("Buyer") }
 
     val context = LocalContext.current
     val authViewModel = remember { AuthViewModel(navController, context) }
@@ -53,7 +52,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Login to continue",
+            text = "Login to your HakikaPay account",
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
             fontSize = 16.sp
         )
@@ -81,52 +80,11 @@ fun LoginScreen(
             shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Login As",
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            val buyerSelected = role == "Buyer"
-            Button(
-                onClick = { role = "Buyer" },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (buyerSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = if (buyerSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Buyer")
-            }
-
-            val sellerSelected = role == "Seller"
-            Button(
-                onClick = { role = "Seller" },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (sellerSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = if (sellerSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Seller")
-            }
-        }
-
         Spacer(modifier = Modifier.height(40.dp))
 
         Button(
             onClick = {
-                authViewModel.login(email, password, role)
+                authViewModel.login(email, password)
             },
             modifier = Modifier
                 .fillMaxWidth()

@@ -42,18 +42,7 @@ import com.julietwamboi.hakikapay.data.AuthViewModel
 import com.julietwamboi.hakikapay.models.Order
 import com.julietwamboi.hakikapay.models.Product
 import com.julietwamboi.hakikapay.navigation.ROUTE_ORDERS
-
-/* ---------------------------------------------------
-   VIBRANT PURPLE THEME
---------------------------------------------------- */
-val PrimaryPurple = Color(0xFF6A1B9A)
-val SecondaryPurple = Color(0xFF8E24AA)
-val SoftPurpleBg = Color(0xFFF3E5F5)
-val SuccessGreen = Color(0xFF2E7D32)
-val CardWhite = Color(0xFFFFFFFF)
-val OceanBlue = Color(0xFF0288D1)
-val GoldYellow = Color(0xFFFBC02D)
-val DeepBrown = Color(0xFF5D4037)
+import com.julietwamboi.hakikapay.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,32 +64,37 @@ fun BuyerDashboard(navController: NavHostController) {
     
     var dbProducts by remember { mutableStateOf<List<Product>>(emptyList()) }
 
+    // M-Pesa Mimic States
+    var showMpesaDialog by remember { mutableStateOf(false) }
+    var mpesaAmount by remember { mutableIntStateOf(0) }
+
     // Comprehensive list of products using all available drawable resources
     val sampleProducts = listOf(
         // --- CHICKS ---
         Product("c1", "100 Kienyeji Chicks", 12000, "Chicks", "s1", "Wamboi Poultry", "Healthy 1-day old chicks ready for brooding.", "", R.drawable.chicks, true),
         Product("c2", "Rainbow Rooster (50)", 7500, "Chicks", "s2", "Kuku Central", "Fast growing dual purpose breed for meat and eggs.", "", R.drawable.chick_start, true),
         Product("c3", "Improved Kuroiler (100)", 11000, "Chicks", "s3", "Elite Hatchery", "High yield breed suitable for free range.", "", R.drawable.chick_care, true),
+        Product("c4", "Kenbro Chicks (50)", 8000, "Chicks", "s1", "Wamboi Poultry", "Robust dual purpose birds with high survival rate.", "", R.drawable.chicks, true),
         
         // --- FOOD (FEED) ---
         Product("f1", "Chick Starter 50kg", 3200, "Food", "s4", "FeedMasters", "High protein nutrient rich starter mash for young chicks.", "", R.drawable.chick_starter, true),
         Product("f2", "Growers Mash 50kg", 3500, "Food", "s5", "Quality Feeds", "Balanced growth formula for developing birds.", "", R.drawable.growers_mash, true),
         Product("f3", "Layers Mash Premium", 3800, "Food", "s4", "FeedMasters", "Formulated for maximum egg production and shell quality.", "", R.drawable.layers_mash, true),
-        Product("f4", "Finisher Pellets 50kg", 4100, "Food", "s6", "AgriSupply", "Energy-dense pellets for quick weight gain before slaughter.", "", R.drawable.finisher_pellets, true),
+        Product("f4", "Finisher Pellets 50kg", 4100, "Food", "s6", "AgriSupply", "Energy-dense pellets for quick weight gain.", "", R.drawable.finisher_pellets, true),
         Product("f5", "Maize Germ 50kg", 2200, "Food", "s6", "AgriSupply", "Pure maize germ high in energy and fiber.", "", R.drawable.maize_germ, true),
         Product("f6", "Sunflower Cake 50kg", 2800, "Food", "s7", "EcoFarm", "High protein sunflower cake supplement.", "", R.drawable.sunflower_cake, true),
-        Product("f7", "Organic Poultry Feed", 4500, "Food", "s7", "EcoFarm", "100% natural and organic ingredients for healthy birds.", "", R.drawable.organic_poultry, true),
+        Product("f7", "Organic Poultry Feed", 4500, "Food", "s7", "EcoFarm", "100% natural and organic ingredients.", "", R.drawable.organic_poultry, true),
         Product("f8", "Vitamin Pre-mix 1kg", 1500, "Food", "s5", "Quality Feeds", "Essential multivitamin and mineral blend.", "", R.drawable.vitamin_pre_mix, true),
         Product("f9", "Calcium Supplement", 1200, "Food", "s5", "Quality Feeds", "Builds strong bones and firm eggshells.", "", R.drawable.calcium, true),
-        Product("f10", "Shell Grit 20kg", 950, "Food", "s4", "FeedMasters", "Coarse shell grit for improved avian digestion.", "", R.drawable.shell_grit, true),
+        Product("f10", "Shell Grit 20kg", 950, "Food", "s4", "FeedMasters", "Coarse shell grit for improved digestion.", "", R.drawable.shell_grit, true),
         
-        // --- VACCINES & MEDICINE ---
-        Product("v1", "Newcastle Vaccine", 1500, "Vaccines", "s8", "VetCare", "Vital prevention for Newcastle disease in poultry.", "", R.drawable.vaccine, true),
-        Product("v2", "Gumboro Formula", 1800, "Vaccines", "s9", "AgriVet", "Essential protection against infectious bursal disease.", "", R.drawable.chick_vaccine, true),
-        Product("v3", "Tetroxy Chick Formula", 950, "Vaccines", "s8", "VetCare", "Broad spectrum antibiotic for various poultry diseases.", "", R.drawable.med_oxy, true),
-        Product("v4", "Egg Boost Vaccine", 2200, "Vaccines", "s9", "AgriVet", "Enhances overall egg health and production cycles.", "", R.drawable.egg_vaccine, true),
-        Product("v5", "Renal Vaccine Pack", 1750, "Vaccines", "s8", "VetCare", "Specific formula for kidney protection and health.", "", R.drawable.ren_vaccine, true),
-        Product("v6", "Herbal Immunity Boost", 1300, "Vaccines", "s7", "EcoFarm", "Natural disease resistance and immune system booster.", "", R.drawable.herbal_vaccine, true)
+        // --- VACCINES & MEDS ---
+        Product("v1", "Newcastle Vaccine", 1500, "Vaccines", "s8", "VetCare", "Vital prevention for Newcastle disease.", "", R.drawable.vaccine, true),
+        Product("v2", "Gumboro Formula", 1800, "Vaccines", "s9", "AgriVet", "Essential protection against bursal disease.", "", R.drawable.chick_vaccine, true),
+        Product("v3", "Tetroxy Chick Formula", 950, "Vaccines", "s8", "VetCare", "Broad spectrum antibiotic for poultry.", "", R.drawable.med_oxy, true),
+        Product("v4", "Egg Boost Vaccine", 2200, "Vaccines", "s9", "AgriVet", "Enhances egg health and production.", "", R.drawable.egg_vaccine, true),
+        Product("v5", "Renal Vaccine Pack", 1750, "Vaccines", "s8", "VetCare", "Formula for kidney protection.", "", R.drawable.ren_vaccine, true),
+        Product("v6", "Herbal Immunity Boost", 1300, "Vaccines", "s7", "EcoFarm", "Natural disease resistance booster.", "", R.drawable.herbal_vaccine, true)
     )
 
     LaunchedEffect(uid) {
@@ -135,6 +129,22 @@ fun BuyerDashboard(navController: NavHostController) {
     val filteredProducts = allProducts.filter {
         (activeCategory == "All" || it.category == activeCategory) &&
         it.name.contains(searchQuery, ignoreCase = true)
+    }
+
+    // STK Push Mimic Dialog
+    if (showMpesaDialog) {
+        MockMpesaDialog(
+            amount = mpesaAmount,
+            onConfirm = { phone ->
+                val currentBal = balance.toIntOrNull() ?: 0
+                userDatabase.child("balance").setValue(currentBal + mpesaAmount)
+                    .addOnSuccessListener {
+                        Toast.makeText(context, "M-Pesa Payment Received! KES $mpesaAmount added to Escrow.", Toast.LENGTH_LONG).show()
+                        showMpesaDialog = false
+                    }
+            },
+            onDismiss = { showMpesaDialog = false }
+        )
     }
 
     Scaffold(
@@ -246,6 +256,23 @@ fun BuyerDashboard(navController: NavHostController) {
                                 Text("HakikaPay Trust System Active", color = Color.White.copy(0.7f), fontSize = 12.sp)
                             }
                         }
+
+                        // Top Up Button
+                        Button(
+                            onClick = { 
+                                mpesaAmount = 1000 // Default top up amount
+                                showMpesaDialog = true 
+                            },
+                            modifier = Modifier.align(Alignment.TopEnd),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.2f)),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Top Up", color = Color.White, fontSize = 12.sp)
+                        }
+
                         Icon(
                             Icons.Default.AccountBalanceWallet, 
                             null, 
@@ -264,7 +291,7 @@ fun BuyerDashboard(navController: NavHostController) {
                     TextButton(onClick = { activeCategory = "All" }) { Text("Clear", color = PrimaryPurple, fontWeight = FontWeight.Bold) }
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val cats = listOf("All", "Chicks", "Food", "Vaccines", "Experts")
+                    val cats = listOf("All", "Chicks", "Food", "Vaccines")
                     items(cats) { cat ->
                         FilterChip(
                             selected = activeCategory == cat,
@@ -364,7 +391,7 @@ fun BuyerDashboard(navController: NavHostController) {
                     
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text("Total Payable: ", color = Color.Gray, fontSize = 16.sp)
-                        Text("KES ${selectedProduct?.price ?: 0}", color = PrimaryPurple, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp)
+                        Text("KES ${selectedProduct?.price ?: 0}", color = PrimaryPurple, fontWeight = FontWeight.Black, fontSize = 34.sp)
                     }
                     
                     Spacer(modifier = Modifier.height(24.dp))
@@ -410,14 +437,18 @@ fun BuyerDashboard(navController: NavHostController) {
                                         }
                                 }
                             } else {
-                                Toast.makeText(context, "Insufficient Escrow Funds! ❌", Toast.LENGTH_LONG).show()
+                                // Offer M-Pesa Payment directly if balance is low
+                                mpesaAmount = prodPrice - currentBal
+                                showMpesaDialog = true
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(65.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
                     ) {
-                        Text("Pay via Escrow", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        val currentBal = balance.toIntOrNull() ?: 0
+                        val prodPrice = selectedProduct?.price ?: 0
+                        Text(if (currentBal >= prodPrice) "Pay via Escrow" else "Top Up & Pay", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
@@ -529,7 +560,6 @@ fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.Image
         "Chicks" -> Icons.Default.Pets
         "Food" -> Icons.Default.Restaurant
         "Vaccines" -> Icons.Default.MedicalServices
-        "Experts" -> Icons.Default.SupportAgent
         else -> Icons.Default.ShoppingBag
     }
 }
@@ -539,7 +569,6 @@ fun getCategoryColor(category: String): Color {
         "Chicks" -> DeepBrown
         "Food" -> Color(0xFF4CAF50)
         "Vaccines" -> Color(0xFF2196F3)
-        "Experts" -> GoldYellow
         else -> PrimaryPurple
     }
 }

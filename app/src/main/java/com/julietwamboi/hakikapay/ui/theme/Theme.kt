@@ -1,6 +1,5 @@
 package com.julietwamboi.hakikapay.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -20,17 +19,17 @@ private val DarkColorScheme = darkColorScheme(
     surface = Color(0xFF1E1E1E),
     onPrimary = TextBlack,
     onSecondary = TextBlack,
-    onBackground = SurfaceWhite,
-    onSurface = SurfaceWhite
+    onBackground = CardWhite,
+    onSurface = CardWhite
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryPurple,
     secondary = VibrantCyan,
     tertiary = Pink40,
-    background = BackgroundLight,
-    surface = SurfaceWhite,
-    onPrimary = SurfaceWhite,
+    background = SoftPurpleBg,
+    surface = CardWhite,
+    onPrimary = CardWhite,
     onSecondary = TextBlack,
     onBackground = TextBlack,
     onSurface = TextBlack

@@ -10,12 +10,15 @@ val SecondaryPurple = Color(0xFF8E24AA) // Mid Purple
 
 // Secondary/Accent
 val VibrantCyan = Color(0xFF00B8D4)
+val OceanBlue = Color(0xFF0288D1)
 val SuccessGreen = Color(0xFF2E7D32)
 val ErrorRed = Color(0xFFC62828)
+val GoldYellow = Color(0xFFFBC02D)
+val DeepBrown = Color(0xFF5D4037)
 
 // Neutral / Surfaces
-val BackgroundLight = Color(0xFFF3E5F5) // Very light purple background
-val SurfaceWhite = Color(0xFFFFFFFF)
+val SoftPurpleBg = Color(0xFFF3E5F5) // Very light purple background
+val CardWhite = Color(0xFFFFFFFF)
 val TextBlack = Color(0xFF212121)
 val TextGray = Color(0xFF757575)
 

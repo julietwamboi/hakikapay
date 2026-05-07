@@ -1,6 +1,11 @@
 package com.julietwamboi.hakikapay.products
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,17 +13,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.rememberAsyncImagePainter
 import com.julietwamboi.hakikapay.data.ProductViewModel
 
 val PrimaryPurple = Color(0xFF6A1B9A)
@@ -34,8 +43,15 @@ fun AddProductScreen(navController: NavHostController) {
     var category by remember { mutableStateOf("Chicks") }
     var description by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
 
-    val categories = listOf("Chicks", "Food", "Vaccines", "Experts")
+    val categories = listOf("Chicks", "Food", "Vaccines")
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        imageUri = uri
+    }
 
     Scaffold(
         topBar = {
@@ -72,6 +88,33 @@ fun AddProductScreen(navController: NavHostController) {
                 color = Color.Gray,
                 modifier = Modifier.align(Alignment.Start)
             )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Image Picker UI
+            Box(
+                modifier = Modifier
+                    .size(200.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White)
+                    .clickable { launcher.launch("image/*") },
+                contentAlignment = Alignment.Center
+            ) {
+                if (imageUri != null) {
+                    Image(
+                        painter = rememberAsyncImagePainter(imageUri),
+                        contentDescription = "Selected Image",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = PrimaryPurple, modifier = Modifier.size(48.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Add Product Photo", color = PrimaryPurple, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -143,7 +186,7 @@ fun AddProductScreen(navController: NavHostController) {
 
             Button(
                 onClick = {
-                    productViewModel.addProduct(name, price, category, description)
+                    productViewModel.addProduct(name, price, category, description, imageUri)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
