@@ -11,6 +11,7 @@ import com.julietwamboi.hakikapay.admin.AdminDashboard
 import com.julietwamboi.hakikapay.buyerdashboard.BuyerDashboard
 import com.julietwamboi.hakikapay.orders.OrdersScreen
 import com.julietwamboi.hakikapay.products.AddProductScreen
+import com.julietwamboi.hakikapay.products.UpdateProductScreen
 import com.julietwamboi.hakikapay.sellerdashboard.SellerDashboard
 
 @Composable
@@ -82,6 +83,12 @@ fun AppNavHost(
         // Add Product Screen
         composable(ROUTE_ADD_PRODUCT) {
             AddProductScreen(navController)
+        }
+
+        // Update Product Screen
+        composable("$ROUTE_UPDATE_PRODUCT/{productId}") { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId") ?: ""
+            UpdateProductScreen(navController, productId)
         }
 
         // Orders Screen

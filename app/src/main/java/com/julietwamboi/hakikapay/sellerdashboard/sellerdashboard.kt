@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,11 +36,12 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
-import com.julietwamboi.hakikapay.R
 import com.julietwamboi.hakikapay.data.AuthViewModel
+import com.julietwamboi.hakikapay.data.ProductViewModel
 import com.julietwamboi.hakikapay.models.Product
 import com.julietwamboi.hakikapay.navigation.ROUTE_ADD_PRODUCT
 import com.julietwamboi.hakikapay.navigation.ROUTE_ORDERS
+import com.julietwamboi.hakikapay.navigation.ROUTE_UPDATE_PRODUCT
 import com.julietwamboi.hakikapay.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +54,7 @@ fun SellerDashboard(navController: NavHostController) {
     val userDatabase = FirebaseDatabase.getInstance().getReference("users").child(uid)
     val productDatabase = FirebaseDatabase.getInstance().getReference("products")
     val authViewModel = remember { AuthViewModel(navController, context) }
+    val productViewModel = remember { ProductViewModel(navController, context) }
 
     var fullName by remember { mutableStateOf("Seller") }
     var businessName by remember { mutableStateOf("My Farm") }
@@ -92,7 +91,6 @@ fun SellerDashboard(navController: NavHostController) {
         }
     }
 
-    // Combine REAL-TIME database items with filtered logic
     val filteredProducts = dbProducts.filter {
         (activeCategory == "All" || it.category == activeCategory) &&
         it.name.contains(searchQuery, ignoreCase = true)
@@ -129,12 +127,6 @@ fun SellerDashboard(navController: NavHostController) {
                     icon = { Icon(Icons.Default.Inventory2, null) },
                     label = { Text("Orders") }
                 )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = {},
-                    icon = { Icon(Icons.Default.BarChart, null) },
-                    label = { Text("Sales") }
-                )
             }
         }
     ) { padding ->
@@ -164,28 +156,6 @@ fun SellerDashboard(navController: NavHostController) {
                     }
                     Surface(color = Color.White, shape = CircleShape, shadowElevation = 4.dp, modifier = Modifier.size(55.dp)) {
                         Icon(Icons.Default.Storefront, null, tint = PrimaryPurple, modifier = Modifier.padding(14.dp))
-                    }
-                }
-            }
-
-            /* Main Analytics Card */
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth().height(160.dp),
-                    shape = RoundedCornerShape(32.dp),
-                    elevation = CardDefaults.cardElevation(15.dp)
-                ) {
-                    Box(modifier = Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(PrimaryPurple, SecondaryPurple))).padding(24.dp)) {
-                        Column {
-                            Text("Total Sales Revenue", color = Color.White.copy(0.8f), fontSize = 16.sp)
-                            Text("KES 142,850", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black)
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.AutoMirrored.Filled.TrendingUp, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                                Text(" +15% performance gain", color = Color.White.copy(0.9f), fontSize = 14.sp)
-                            }
-                        }
-                        Icon(Icons.Default.Payments, null, tint = Color.White.copy(0.12f), modifier = Modifier.align(Alignment.BottomEnd).size(110.dp).offset(x = 20.dp, y = 20.dp))
                     }
                 }
             }
@@ -255,7 +225,7 @@ fun SellerDashboard(navController: NavHostController) {
                 }
             } else {
                 items(filteredProducts) { product ->
-                    SellerProductCard(product)
+                    SellerProductCard(product, navController, productViewModel)
                 }
             }
             
@@ -271,7 +241,7 @@ fun SellerDashboard(navController: NavHostController) {
 }
 
 @Composable
-fun SellerProductCard(product: Product) {
+fun SellerProductCard(product: Product, navController: NavHostController, productViewModel: ProductViewModel) {
     Card(
         modifier = Modifier.fillMaxWidth().shadow(elevation = 2.dp, shape = RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
@@ -320,7 +290,14 @@ fun SellerProductCard(product: Product) {
                     }
                 }
             }
-            IconButton(onClick = { /* Edit Logic */ }) { Icon(Icons.Default.Edit, null, tint = PrimaryPurple, modifier = Modifier.size(20.dp)) }
+            Column {
+                IconButton(onClick = { navController.navigate("$ROUTE_UPDATE_PRODUCT/${product.id}") }) { 
+                    Icon(Icons.Default.Edit, "Edit", tint = PrimaryPurple, modifier = Modifier.size(20.dp)) 
+                }
+                IconButton(onClick = { productViewModel.deleteProduct(product.id) }) { 
+                    Icon(Icons.Default.Delete, "Delete", tint = Color.Red, modifier = Modifier.size(20.dp)) 
+                }
+            }
         }
     }
 }

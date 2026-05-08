@@ -42,7 +42,6 @@ fun AdminDashboard(navController: NavHostController) {
     var userCount by remember { mutableIntStateOf(0) }
     var sellerCount by remember { mutableIntStateOf(0) }
     var pendingProducts by remember { mutableStateOf<List<Product>>(emptyList()) }
-    var pendingSellers by remember { mutableStateOf<List<User>>(emptyList()) }
     var disputedOrders by remember { mutableStateOf<List<Order>>(emptyList()) }
     
     val userDb = FirebaseDatabase.getInstance().getReference("users")
@@ -50,28 +49,20 @@ fun AdminDashboard(navController: NavHostController) {
     val orderDb = FirebaseDatabase.getInstance().getReference("orders")
 
     LaunchedEffect(Unit) {
-        // Fetch User Stats and Pending Sellers
+        // Fetch User Stats
         userDb.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 var users = 0
                 var sellers = 0
-                val pendingList = mutableListOf<User>()
                 snapshot.children.forEach {
                     val user = it.getValue(User::class.java)
                     if (user != null) {
-                        val u = user.copy(uid = it.key ?: user.uid)
-                        if (u.role == "Seller") {
-                            sellers++
-                            if (!u.isVerified) {
-                                pendingList.add(u)
-                            }
-                        }
+                        if (user.role == "Seller") sellers++
                         users++
                     }
                 }
                 userCount = users
                 sellerCount = sellers
-                pendingSellers = pendingList
             }
             override fun onCancelled(error: DatabaseError) {}
         })
@@ -82,11 +73,8 @@ fun AdminDashboard(navController: NavHostController) {
                 val list = mutableListOf<Product>()
                 snapshot.children.forEach {
                     val product = it.getValue(Product::class.java)
-                    if (product != null) {
-                        val p = product.copy(id = it.key ?: product.id)
-                        if (!p.isVerified) {
-                            list.add(p)
-                        }
+                    if (product != null && !product.isVerified) {
+                        list.add(product.copy(id = it.key ?: product.id))
                     }
                 }
                 pendingProducts = list
@@ -101,8 +89,7 @@ fun AdminDashboard(navController: NavHostController) {
                 snapshot.children.forEach {
                     val order = it.getValue(Order::class.java)
                     if (order != null && order.status == "Disputed") {
-                        val o = order.copy(id = it.key ?: order.id)
-                        list.add(o)
+                        list.add(order.copy(id = it.key ?: order.id))
                     }
                 }
                 disputedOrders = list
@@ -145,80 +132,62 @@ fun AdminDashboard(navController: NavHostController) {
                 }
             }
 
+            /* Dispute Section */
+            if (disputedOrders.isNotEmpty()) {
+                item {
+                    Text("Dispute Management", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.Red)
+                }
+                items(disputedOrders) { order ->
+                    DisputeCard(order, onResolve = { resolution ->
+                        if (resolution == "Refund") {
+                            // Give money back to buyer
+                            val buyerRef = FirebaseDatabase.getInstance().getReference("users/${order.buyerId}/balance")
+                            buyerRef.get().addOnSuccessListener { snap ->
+                                val bal = snap.value?.toString()?.toIntOrNull() ?: 0
+                                buyerRef.setValue(bal + order.amount)
+                                orderDb.child(order.id).child("status").setValue("Cancelled")
+                                Toast.makeText(context, "Refund processed successfully.", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            // Release money to seller
+                            val sellerRef = FirebaseDatabase.getInstance().getReference("users/${order.sellerId}/balance")
+                            sellerRef.get().addOnSuccessListener { snap ->
+                                val bal = snap.value?.toString()?.toIntOrNull() ?: 0
+                                sellerRef.setValue(bal + order.amount)
+                                orderDb.child(order.id).child("status").setValue("Completed")
+                                Toast.makeText(context, "Funds released to seller.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    })
+                }
+            }
+
             /* Product Queue */
             item {
                 Text("Product Approval Queue", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = PrimaryPurple)
-                if (pendingProducts.isEmpty()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        colors = CardDefaults.cardColors(containerColor = CardWhite),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text("No products awaiting approval.", color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(20.dp))
-                    }
-                }
             }
 
             items(pendingProducts) { product ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardWhite),
-                    elevation = CardDefaults.cardElevation(6.dp)
+                    colors = CardDefaults.cardColors(containerColor = CardWhite)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                color = SecondaryPurple.copy(0.1f), 
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.size(80.dp)
-                            ) {
-                                if (product.imageUrl.isNotEmpty()) {
-                                    AsyncImage(
-                                        model = product.imageUrl,
-                                        contentDescription = null,
-                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                } else {
-                                    Icon(Icons.Default.Inventory, null, modifier = Modifier.padding(20.dp), tint = SecondaryPurple)
-                                }
+                            Surface(color = SecondaryPurple.copy(0.1f), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(60.dp)) {
+                                AsyncImage(model = product.imageUrl, contentDescription = null, contentScale = ContentScale.Crop)
                             }
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(product.name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Color.DarkGray)
-                                Text("Seller: ${product.sellerName}", fontSize = 14.sp, color = Color.Gray)
-                                Text("KES ${product.price}", fontWeight = FontWeight.Black, color = PrimaryPurple)
+                                Text(product.name, fontWeight = FontWeight.Bold, color = Color.DarkGray)
+                                Text("Seller: ${product.sellerName}", fontSize = 12.sp, color = Color.Gray)
                             }
                         }
-                        
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(product.description, fontSize = 14.sp, color = Color.Gray, lineHeight = 20.sp)
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            OutlinedButton(
-                                onClick = { 
-                                    productDb.child(product.id).removeValue()
-                                    Toast.makeText(context, "Rejected", Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
-                            ) {
-                                Text("Reject", fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Button(
-                                onClick = { 
-                                    productDb.child(product.id).child("isVerified").setValue(true)
-                                    Toast.makeText(context, "Approved!", Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
-                            ) {
-                                Text("Approve", fontWeight = FontWeight.Bold)
-                            }
+                            TextButton(onClick = { productDb.child(product.id).removeValue() }) { Text("Reject", color = Color.Red) }
+                            Button(onClick = { productDb.child(product.id).child("isVerified").setValue(true) }) { Text("Approve") }
                         }
                     }
                 }
@@ -228,19 +197,36 @@ fun AdminDashboard(navController: NavHostController) {
 }
 
 @Composable
-fun AdminStatCard(modifier: Modifier, title: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
+fun DisputeCard(order: Order, onResolve: (String) -> Unit) {
     Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        elevation = CardDefaults.cardElevation(8.dp)
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red.copy(0.3f)),
+        shape = RoundedCornerShape(24.dp)
     ) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            Surface(color = color.copy(0.1f), shape = CircleShape) {
-                Icon(icon, null, tint = color, modifier = Modifier.padding(12.dp).size(32.dp))
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text("Order: ${order.productName}", fontWeight = FontWeight.Bold)
+            Text("Buyer: ${order.buyerName}", fontSize = 13.sp)
+            Text("Reason: ${order.disputeReason ?: "No reason provided"}", color = Color.Red, fontSize = 14.sp, modifier = Modifier.padding(vertical = 8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { onResolve("Refund") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)) {
+                    Text("Refund Buyer")
+                }
+                Button(onClick = { onResolve("Release") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)) {
+                    Text("Release to Seller")
+                }
             }
+        }
+    }
+}
+
+@Composable
+fun AdminStatCard(modifier: Modifier, title: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
+    Card(modifier = modifier, shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = CardWhite)) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Icon(icon, null, tint = color, modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.height(16.dp))
-            Text(title, fontSize = 14.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+            Text(title, fontSize = 14.sp, color = Color.Gray)
             Text(value, fontSize = 34.sp, fontWeight = FontWeight.Black, color = color)
         }
     }

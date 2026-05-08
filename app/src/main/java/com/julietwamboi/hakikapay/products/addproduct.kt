@@ -85,7 +85,7 @@ fun AddProductScreen(navController: NavHostController) {
             Text(
                 text = "Fill in the information below to list your item in the marketplace.",
                 fontSize = 14.sp,
-                color = Color.Gray,
+                color = Color.Black,
                 modifier = Modifier.align(Alignment.Start)
             )
 
@@ -124,7 +124,13 @@ fun AddProductScreen(navController: NavHostController) {
                 label = { Text("Product Name") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                placeholder = { Text("e.g. 50 Improved Kienyeji Chicks") }
+                placeholder = { Text("e.g. 50 Improved Kienyeji Chicks") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedLabelColor = PrimaryPurple,
+                    unfocusedLabelColor = Color.DarkGray
+                )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -136,7 +142,13 @@ fun AddProductScreen(navController: NavHostController) {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                placeholder = { Text("e.g. 12000") }
+                placeholder = { Text("e.g. 12000") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedLabelColor = PrimaryPurple,
+                    unfocusedLabelColor = Color.DarkGray
+                )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -153,7 +165,13 @@ fun AddProductScreen(navController: NavHostController) {
                     label = { Text("Category") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, true).fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black,
+                        focusedLabelColor = PrimaryPurple,
+                        unfocusedLabelColor = Color.DarkGray
+                    )
                 )
                 ExposedDropdownMenu(
                     expanded = expanded,
@@ -179,7 +197,13 @@ fun AddProductScreen(navController: NavHostController) {
                 label = { Text("Description") },
                 modifier = Modifier.fillMaxWidth().height(120.dp),
                 shape = RoundedCornerShape(12.dp),
-                placeholder = { Text("Describe your product, age of chicks, feed type, etc.") }
+                placeholder = { Text("Describe your product, age of chicks, feed type, etc.") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedLabelColor = PrimaryPurple,
+                    unfocusedLabelColor = Color.DarkGray
+                )
             )
 
             Spacer(modifier = Modifier.height(40.dp))
@@ -201,7 +225,7 @@ fun AddProductScreen(navController: NavHostController) {
             Text(
                 "Note: Your product will be visible in the marketplace once verified by an Admin.",
                 fontSize = 12.sp,
-                color = Color.Gray,
+                color = Color.Black,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
         }

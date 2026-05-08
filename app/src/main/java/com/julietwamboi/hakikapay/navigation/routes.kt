@@ -8,6 +8,7 @@ const val ROUTE_FORGOT_PASSWORD = "forgot_password"
 const val ROUTE_DASHBOARD = "dashboard"
 const val ROUTE_ADMIN = "admin"
 const val ROUTE_ADD_PRODUCT = "add_product"
+const val ROUTE_UPDATE_PRODUCT = "update_product"
 const val ROUTE_ORDERS = "orders"
 
 // New functional routes
